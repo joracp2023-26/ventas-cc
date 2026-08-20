@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cable Color · Ventas Agosto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#F3F5FB;
+    --surface:#FFFFFF;
+    --ink:#12141C;
+    --muted:#6B7280;
+    --line:#E7E9F2;
+    --violet:#6E56CF;
+    --violet-soft:#EFEAFB;
+    --teal:#12B08C;
+    --teal-soft:#E4F8F2;
+    --coral:#FF6B6B;
+    --coral-soft:#FFEBEB;
+    --amber:#F5A623;
+    --amber-soft:#FFF3E0;
+    --shadow: 0 1px 2px rgba(18,20,28,.04), 0 8px 24px -12px rgba(18,20,28,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 120px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────── */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:26px;
+  }
+  .bars span{
+    width:5px;
+    border-radius:3px;
+    background:var(--violet);
+    display:block;
+    transform-origin:bottom;
+  }
+  .bars span:nth-child(1){height:40%; background:var(--coral);}
+  .bars span:nth-child(2){height:70%; background:var(--amber);}
+  .bars span:nth-child(3){height:100%; background:var(--teal);}
+  .bars span:nth-child(4){height:55%; background:var(--violet);}
+  .bars.live span{animation:pulse 1.1s ease-in-out infinite;}
+  .bars.live span:nth-child(1){animation-delay:.0s;}
+  .bars.live span:nth-child(2){animation-delay:.12s;}
+  .bars.live span:nth-child(3){animation-delay:.24s;}
+  .bars.live span:nth-child(4){animation-delay:.36s;}
+  @keyframes pulse{
+    0%,100%{transform:scaleY(.55);}
+    50%{transform:scaleY(1);}
+  }
+  .brand h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:20px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .brand p{
+    margin:0;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .sync-pill{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:7px 14px 7px 10px;
+    border-radius:100px;
+    font-size:12.5px;
+    color:var(--muted);
+    box-shadow:var(--shadow);
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--teal);
+    box-shadow:0 0 0 0 rgba(18,176,140,.5);
+    animation:ring 1.8s ease-out infinite;
+  }
+  .dot.err{background:var(--coral);}
+  @keyframes ring{
+    0%{box-shadow:0 0 0 0 rgba(18,176,140,.45);}
+    70%{box-shadow:0 0 0 7px rgba(18,176,140,0);}
+    100%{box-shadow:0 0 0 0 rgba(18,176,140,0);}
+  }
+
+  /* ── SETUP BANNER ───────────────────────────────── */
+  .setup{
+    background:#1C1730;
+    color:#EFEAFB;
+    border-radius:16px;
+    padding:20px 22px;
+    margin-bottom:24px;
+    font-size:13.5px;
+    line-height:1.6;
+    display:none;
+  }
+  .setup.show{display:block;}
+  .setup code{
+    background:rgba(255,255,255,.12);
+    padding:2px 7px;
+    border-radius:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+  }
+
+  /* ── KPI ROW ────────────────────────────────────── */
+  .kpis{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .kpi{
+    background:var(--surface);
+    border-radius:18px;
+    padding:20px 22px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi .label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .kpi .value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:30px;
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .kpi .sub{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .kpi.accent-violet{border-top:3px solid var(--violet);}
+  .kpi.accent-teal{border-top:3px solid var(--teal);}
+  .kpi.accent-amber{border-top:3px solid var(--amber);}
+
+  /* ── INSTALLED CHART PANEL ──────────────────────── */
+  .install-panel{
+    background:#14161F;
+    border-radius:20px;
+    padding:22px 24px 18px;
+    margin-top:8px;
+    margin-bottom:26px;
+    box-shadow:var(--shadow);
+    color:#EDEFF7;
+  }
+  .ip-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .ip-head h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 4px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ip-head h3 .swatch{
+    width:9px;height:9px;border-radius:50%;
+    background:#22C55E;
+    box-shadow:0 0 0 3px rgba(34,197,94,.18);
+  }
+  .ip-sub{font-size:12px;color:#8B90A8;}
+  .ip-total{
+    font-family:'JetBrains Mono',monospace;
+    font-size:27px;
+    font-weight:600;
+    color:#4ADE80;
+    text-align:right;
+  }
+  .ip-total-label{
+    font-size:11px;
+    color:#8B90A8;
+    text-align:right;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .chart-wrap{position:relative; height:230px;}
+
+  /* ── CONTROLS ───────────────────────────────────── */
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .search{
+    flex:1;
+    min-width:180px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:10px 16px;
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--ink);
+    outline:none;
+  }
+  .search:focus{border-color:var(--violet);}
+  .chip{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    padding:8px 14px;
+    border-radius:100px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:.15s;
+  }
+  .chip.active{
+    background:var(--ink);
+    color:#fff;
+    border-color:var(--ink);
+  }
+
+  /* ── FEED ───────────────────────────────────────── */
+  .feed{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:12px;
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:16px 18px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 8px rgba(18,20,28,.06), 0 14px 28px -12px rgba(18,20,28,.18);
+  }
+  .card-top{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-bottom:12px;
+  }
+  .avatar{
+    width:38px;height:38px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:13.5px;
+    color:#fff;
+    flex-shrink:0;
+  }
+  .card-name{font-weight:600;font-size:14.5px;line-height:1.2;}
+  .card-code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
+  .badge{
+    margin-left:auto;
+    font-size:11px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:100px;
+    white-space:nowrap;
+  }
+  .card-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--muted);
+    padding:5px 0;
+    border-top:1px dashed var(--line);
+  }
+  .card-row:first-of-type{border-top:none;}
+  .card-row b{color:var(--ink);font-weight:600;}
+  .card-amount{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    font-size:16px;
+  }
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+  .empty .bars{margin:0 auto 14px;height:30px;}
+
+  /* ── FAB ────────────────────────────────────────── */
+  .fab{
+    position:fixed;
+    right:26px;
+    bottom:26px;
+    width:56px;height:56px;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    font-size:26px;
+    line-height:56px;
+    text-align:center;
+    cursor:pointer;
+    box-shadow:0 10px 24px -6px rgba(18,20,28,.4);
+    transition:transform .12s ease;
+  }
+  .fab:hover{transform:scale(1.06);}
+
+  /* ── MODAL ──────────────────────────────────────── */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(15,13,26,.45);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+    backdrop-filter:blur(2px);
+  }
+  .overlay.show{display:flex;}
+  @media(min-width:640px){
+    .overlay{align-items:center;}
+  }
+  .modal{
+    background:var(--surface);
+    width:100%;
+    max-width:460px;
+    border-radius:22px 22px 0 0;
+    padding:22px 22px 26px;
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  @media(min-width:640px){
+    .modal{border-radius:22px;}
+  }
+  .modal h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;
+    margin:0 0 16px;
+  }
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;
+    font-size:11.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .field input,.field select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    font-family:inherit;
+    font-size:13.5px;
+    outline:none;
+    background:#FAFAFD;
+  }
+  .field input:focus,.field select:focus{border-color:var(--violet);background:#fff;}
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+  }
+  .btn{
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    font-family:inherit;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-ghost{background:#F0F1F6;color:var(--ink);}
+  .btn-danger{background:var(--coral-soft);color:#B23A3A;}
+  .toast{
+    position:fixed;
+    top:20px;left:50%;
+    transform:translateX(-50%) translateY(-140%);
+    background:var(--ink);
+    color:#fff;
+    padding:11px 20px;
+    border-radius:100px;
+    font-size:13px;
+    z-index:60;
+    transition:transform .25s ease;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast.err{background:var(--coral);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="bars live" id="barsIcon"><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Cable Color</h1>
+        <p>Ventas · Agosto</p>
+      </div>
+    </div>
+    <div class="sync-pill" id="syncPill">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncText">Conectando…</span>
+    </div>
+  </div>
+
+  <div class="install-panel">
+    <div class="ip-head">
+      <div>
+        <h3><span class="swatch"></span>Ventas instaladas</h3>
+        <div class="ip-sub" id="installSub">Revenue acumulado por fecha de venta</div>
+      </div>
+      <div>
+        <div class="ip-total-label">Revenue instalado</div>
+        <div class="ip-total" id="installTotal">L 0</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="installChart"></canvas>
+    </div>
+  </div>
+
+  <div class="setup" id="setupBanner">
+    <b>Falta un paso ⚡</b><br/>
+    Este dashboard necesita la URL de tu Apps Script para funcionar. Abre este archivo con un editor de texto,
+    busca la constante <code>APPS_SCRIPT_URL</code> cerca del final y pega ahí la URL que termina en <code>/exec</code>
+    que obtuviste al implementar el script como Aplicación web.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi accent-violet">
+      <div class="label">Total vendido</div>
+      <div class="value" id="kpiTotal">L 0</div>
+      <div class="sub" id="kpiTotalSub">este mes</div>
+    </div>
+    <div class="kpi accent-teal">
+      <div class="label">Ventas registradas</div>
+      <div class="value" id="kpiCount">0</div>
+      <div class="sub" id="kpiCountSub">clientes atendidos</div>
+    </div>
+    <div class="kpi accent-amber">
+      <div class="label">Ticket promedio</div>
+      <div class="value" id="kpiAvg">L 0</div>
+      <div class="sub">por venta</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="searchInput" placeholder="Buscar por cliente, código o ubicación…" />
+    <div id="chipRow" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+</div>
+
+<button class="fab" id="fabAdd" title="Registrar venta">+</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nueva venta</h2>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnCancel">Cancelar</button>
+      <button class="btn btn-primary" id="btnSave">Guardar</button>
+    </div>
+    <div class="modal-actions" id="deleteRow" style="display:none;">
+      <button class="btn btn-danger" id="btnDelete">Eliminar esta venta</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   CONFIGURACIÓN — esto es lo único que tienes que editar
+   ════════════════════════════════════════════════════════════ */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbya85pN9cnmgM4ngb1x2q1z56qfOsxj0wQh7Hyo0mVMaoAIEY5S4ALO-2-fUt4jGb4i7g/exec'; // termina en /exec
+const APP_TOKEN = ''; // debe coincidir con TOKEN en Code.gs (déjalo vacío si no usas token)
+const POLL_INTERVAL_MS = 5000; // cada cuánto se sincroniza (5s)
+/* ════════════════════════════════════════════════════════════ */
+
+const FIELD_ORDER = ['Inicio del Proceso','Fecha de Venta','Cliente','Código Cliente','Ubicación','Servicio(s)','Columna 8','Total L','Estado'];
+const FIELD_TYPES = {
+  'Inicio del Proceso': 'date',
+  'Fecha de Venta': 'date',
+  'Cliente': 'text',
+  'Código Cliente': 'text',
+  'Ubicación': 'text',
+  'Servicio(s)': 'text',
+  'Columna 8': 'text',
+  'Total L': 'number',
+  'Estado': 'select'
+};
+const ESTADO_OPTIONS = ['Completado','En proceso','Pendiente','Cancelado'];
+const ESTADO_STYLE = {
+  'Completado': {bg:'var(--teal-soft)', fg:'#0C7A61'},
+  'En proceso': {bg:'var(--violet-soft)', fg:'#5237A8'},
+  'Pendiente': {bg:'var(--amber-soft)', fg:'#A9670D'},
+  'Cancelado': {bg:'var(--coral-soft)', fg:'#B23A3A'}
+};
+const AVATAR_COLORS = ['#6E56CF','#12B08C','#FF6B6B','#F5A623','#3E8EDE'];
+
+let state = { rows: [], headers: FIELD_ORDER, activeChip: 'Todos', search: '', editingRow: null, installedTotal: 0, installedCount: 0, fieldMap: {} };
+let pollTimer = null;
+
+/* ── EMPAREJAMIENTO TOLERANTE DE COLUMNAS ─────────────────────
+   Si el nombre exacto de una columna en el Sheet no coincide 100%
+   con lo que espera este dashboard (tildes, mayúsculas, espacios
+   extra), esto la encuentra igual y evita que "Cliente" o "Código
+   Cliente" aparezcan vacíos. */
+function normalizeHeader(str){
+  return String(str || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quita tildes
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function buildFieldMap(actualHeaders){
+  const map = {};
+  const normActual = actualHeaders.map(h => ({ raw: h, norm: normalizeHeader(h) }));
+  FIELD_ORDER.forEach(canonical => {
+    const normCanonical = normalizeHeader(canonical);
+    let match = normActual.find(h => h.norm === normCanonical);
+    if(!match) match = normActual.find(h => h.norm.includes(normCanonical) || normCanonical.includes(h.norm));
+    map[canonical] = match ? match.raw : canonical;
+  });
+  return map;
+}
+
+// Lee un campo "canónico" (ej. 'Cliente') de una fila, usando el
+// nombre real de columna que tenga el Sheet aunque no coincida exacto.
+function get_(row, canonical){
+  const actual = state.fieldMap[canonical] || canonical;
+  return row[actual];
+}
+
+function isConfigured(){
+  return APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0;
+}
+
+function money(n){
+  const v = Number(n) || 0;
+  return 'L ' + v.toLocaleString('es-HN', {minimumFractionDigits:0, maximumFractionDigits:2});
+}
+
+function initials(name){
+  if(!name) return '?';
+  return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+
+function colorFor(str){
+  let h = 0;
+  for(let i=0;i<(str||'').length;i++) h = str.charCodeAt(i) + ((h<<5)-h);
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+}
+
+function setSync(status, text){
+  const dot = document.getElementById('syncDot');
+  const bars = document.getElementById('barsIcon');
+  document.getElementById('syncText').textContent = text;
+  dot.className = 'dot' + (status === 'err' ? ' err' : '');
+  bars.classList.toggle('live', status === 'ok');
+}
+
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(()=> t.className = 'toast', 2200);
+}
+
+/* ── DATA LAYER ─────────────────────────────────────────────── */
+async function fetchData(){
+  if(!isConfigured()){
+    document.getElementById('setupBanner').classList.add('show');
+    setSync('err', 'Sin configurar');
+    return;
+  }
+  try{
+    const url = APPS_SCRIPT_URL + (APP_TOKEN ? ('?token=' + encodeURIComponent(APP_TOKEN)) : '');
+    const res = await fetch(url);
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || 'Error desconocido');
+    state.rows = data.rows || [];
+    state.installedTotal = Number(data.installedTotal) || 0;
+    state.installedCount = Number(data.installedCount) || 0;
+    if(data.headers && data.headers.length){
+      state.headers = data.headers;
+      state.fieldMap = buildFieldMap(data.headers);
+    }
+    render();
+    setSync('ok', 'Sincronizado');
+  }catch(err){
+    setSync('err', 'Sin conexión');
+    console.error(err);
+  }
+}
+
+async function postAction(payload){
+  const body = Object.assign({}, payload, APP_TOKEN ? {token: APP_TOKEN} : {});
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'}, // evita preflight CORS
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error || 'Error al guardar');
+  return data;
+}
+
+/* ── RENDER ─────────────────────────────────────────────────── */
+function render(){
+  renderKPIs();
+  renderInstalledChart();
+  renderChips();
+  renderFeed();
+}
+
+/* ── GRÁFICO: ventas instaladas (revenue sumado) ─────────────── */
+// Se considera "instalada" cualquier venta cuyo Estado contenga "instal"
+// (cubre "Instalado", "Instalada", etc). Si tu texto exacto es otro,
+// ajusta la condición de abajo.
+function isInstalled(estado){
+  return (estado || '').toString().toLowerCase().includes('instal');
+}
+
+let installChartInstance = null;
+
+function renderInstalledChart(){
+  const installed = state.rows.filter(r => isInstalled(get_(r, 'Estado')));
+
+  // El total mostrado viene directo de la celda H26 del Sheet, y la
+  // cantidad de ventas instaladas de la celda K12 (ya calculadas ahí),
+  // no se recalculan sumando filas, para que siempre coincidan con el Sheet.
+  document.getElementById('installTotal').textContent = money(state.installedTotal);
+  document.getElementById('installSub').textContent =
+    state.installedCount + (state.installedCount === 1 ? ' venta instalada' : ' ventas instaladas') + ' · revenue acumulado por fecha de venta';
+
+  const byDate = {};
+  installed.forEach(r=>{
+    const d = get_(r, 'Fecha de Venta') || 'Sin fecha';
+    byDate[d] = (byDate[d] || 0) + (Number(get_(r, 'Total L')) || 0);
+  });
+  const labels = Object.keys(byDate).sort();
+  const values = labels.map(d => byDate[d]);
+
+  const canvas = document.getElementById('installChart');
+  if (typeof Chart === 'undefined' || !canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if (installChartInstance) installChartInstance.destroy();
+
+  if (!labels.length){
+    // sin datos aún: no dibujar gráfico vacío raro, solo salir
+    return;
+  }
+
+  installChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Revenue instalado',
+        data: values,
+        backgroundColor: '#22C55E',
+        hoverBackgroundColor: '#4ADE80',
+        borderRadius: 6,
+        maxBarThickness: 34
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1F2230',
+          titleColor: '#EDEFF7',
+          bodyColor: '#4ADE80',
+          padding: 10,
+          callbacks: { label: (c) => money(c.parsed.y) }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8B90A8', font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,.04)' }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: '#8B90A8',
+            font: { size: 11 },
+            callback: (v) => 'L ' + v.toLocaleString('es-HN')
+          },
+          grid: { color: 'rgba(255,255,255,.06)' }
+        }
+      }
+    }
+  });
+}
+
+function renderKPIs(){
+  const rows = state.rows;
+  const total = rows.reduce((s,r)=> s + (Number(get_(r, 'Total L')) || 0), 0);
+  document.getElementById('kpiTotal').textContent = money(total);
+  document.getElementById('kpiCount').textContent = rows.length;
+  document.getElementById('kpiAvg').textContent = money(rows.length ? total/rows.length : 0);
+}
+
+function renderChips(){
+  const estados = ['Todos', ...new Set(state.rows.map(r=>get_(r, 'Estado')).filter(Boolean))];
+  const row = document.getElementById('chipRow');
+  row.innerHTML = '';
+  estados.forEach(e=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (state.activeChip === e ? ' active' : '');
+    chip.textContent = e;
+    chip.onclick = () => { state.activeChip = e; render(); };
+    row.appendChild(chip);
+  });
+}
+
+function renderFeed(){
+  const feed = document.getElementById('feed');
+  let rows = state.rows;
+  if(state.activeChip !== 'Todos'){
+    rows = rows.filter(r => get_(r, 'Estado') === state.activeChip);
+  }
+  if(state.search){
+    const q = state.search.toLowerCase();
+    rows = rows.filter(r =>
+      String(get_(r, 'Cliente')||'').toLowerCase().includes(q) ||
+      String(get_(r, 'Código Cliente')||'').toLowerCase().includes(q) ||
+      String(get_(r, 'Ubicación')||'').toLowerCase().includes(q)
+    );
+  }
+
+  if(!rows.length){
+    feed.innerHTML = '<div class="empty" style="grid-column:1/-1;">' +
+      '<div class="bars"><span></span><span></span><span></span><span></span></div>' +
+      (state.rows.length ? 'No hay ventas que coincidan con el filtro.' : 'Aún no hay ventas registradas este mes. Toca “+” para agregar la primera.') +
+      '</div>';
+    return;
+  }
+
+  feed.innerHTML = '';
+  rows.slice().reverse().forEach(r=>{
+    const cliente = get_(r, 'Cliente');
+    const codigo = get_(r, 'Código Cliente');
+    const estado = get_(r, 'Estado');
+    const estilo = ESTADO_STYLE[estado] || {bg:'#EEE', fg:'#666'};
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => openEdit(r);
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<div class="avatar" style="background:'+colorFor(cliente)+'">'+initials(cliente)+'</div>' +
+        '<div>' +
+          '<div class="card-name">'+ (cliente||'Sin nombre') +'</div>' +
+          '<div class="card-code">'+ (codigo||'—') +'</div>' +
+        '</div>' +
+        '<div class="badge" style="background:'+estilo.bg+';color:'+estilo.fg+'">'+ (estado||'—') +'</div>' +
+      '</div>' +
+      '<div class="card-row"><span>Servicio</span><b>'+ (get_(r, 'Servicio(s)')||'—') +'</b></div>' +
+      '<div class="card-row"><span>Ubicación</span><b>'+ (get_(r, 'Ubicación')||'—') +'</b></div>' +
+      '<div class="card-row"><span>Fecha de venta</span><b>'+ (get_(r, 'Fecha de Venta')||'—') +'</b></div>' +
+      '<div class="card-row" style="align-items:center;"><span>Monto</span><span class="card-amount">'+ money(get_(r, 'Total L')) +'</span></div>';
+    feed.appendChild(card);
+  });
+}
+
+/* ── MODAL: agregar / editar ───────────────────────────────── */
+function fieldHTML(canonical, value){
+  const type = FIELD_TYPES[canonical] || 'text';
+  const id = 'f_' + canonical.replace(/\W+/g,'_');
+  if(type === 'select'){
+    const opts = ESTADO_OPTIONS.map(o => '<option value="'+o+'"'+(o===value?' selected':'')+'>'+o+'</option>').join('');
+    return '<div class="field"><label>'+canonical+'</label><select id="'+id+'">'+opts+'</select></div>';
+  }
+  const inputType = type === 'number' ? 'number' : (type === 'date' ? 'date' : 'text');
+  const val = value === undefined || value === null ? '' : value;
+  return '<div class="field"><label>'+canonical+'</label><input id="'+id+'" type="'+inputType+'" value="'+String(val).replace(/"/g,'&quot;')+'" /></div>';
+}
+
+function openAdd(){
+  state.editingRow = null;
+  document.getElementById('modalTitle').textContent = 'Nueva venta';
+  document.getElementById('deleteRow').style.display = 'none';
+  document.getElementById('modalFields').innerHTML = FIELD_ORDER.map(h => fieldHTML(h, '')).join('');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openEdit(row){
+  state.editingRow = row;
+  document.getElementById('modalTitle').textContent = 'Editar venta';
+  document.getElementById('deleteRow').style.display = 'flex';
+  document.getElementById('modalFields').innerHTML = FIELD_ORDER.map(h => fieldHTML(h, get_(row, h))).join('');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// Los <input> del modal usan el nombre "canónico" como id, pero al
+// enviar al backend hay que usar el nombre REAL de la columna en el
+// Sheet (puede diferir por tildes/mayúsculas), o Code.gs no sabrá en
+// qué columna guardar el valor.
+function collectFields(){
+  const fields = {};
+  FIELD_ORDER.forEach(h=>{
+    const id = 'f_' + h.replace(/\W+/g,'_');
+    const el = document.getElementById(id);
+    if(el){
+      const actualHeader = state.fieldMap[h] || h;
+      fields[actualHeader] = el.value;
+    }
+  });
+  return fields;
+}
+
+async function saveModal(){
+  const fields = collectFields();
+  const btn = document.getElementById('btnSave');
+  btn.textContent = 'Guardando…';
+  btn.disabled = true;
+  try{
+    if(state.editingRow){
+      await postAction({action:'update', row: state.editingRow._row, fields});
+      showToast('Venta actualizada');
+    }else{
+      await postAction({action:'add', fields});
+      showToast('Venta registrada');
+    }
+    closeModal();
+    await fetchData();
+  }catch(err){
+    showToast(err.message, true);
+  }finally{
+    btn.textContent = 'Guardar';
+    btn.disabled = false;
+  }
+}
+
+async function deleteCurrent(){
+  if(!state.editingRow) return;
+  if(!confirm('¿Eliminar esta venta del Sheet? Esta acción no se puede deshacer.')) return;
+  try{
+    await postAction({action:'delete', row: state.editingRow._row});
+    showToast('Venta eliminada');
+    closeModal();
+    await fetchData();
+  }catch(err){
+    showToast(err.message, true);
+  }
+}
+
+/* ── EVENTOS ────────────────────────────────────────────────── */
+document.getElementById('fabAdd').onclick = openAdd;
+document.getElementById('btnCancel').onclick = closeModal;
+document.getElementById('btnSave').onclick = saveModal;
+document.getElementById('btnDelete').onclick = deleteCurrent;
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id === 'overlay') closeModal(); });
+document.getElementById('searchInput').addEventListener('input', (e)=>{ state.search = e.target.value; renderFeed(); });
+
+/* ── ARRANQUE ───────────────────────────────────────────────── */
+fetchData();
+pollTimer = setInterval(fetchData, POLL_INTERVAL_MS);
+</script>
+</body>
+</html>
